@@ -174,7 +174,7 @@ Untuk binary installer/Cargo, isi repo GitHub rilis kamu di `~/.karsa/config.tom
 update_repo = "username/repo-kamu"
 ```
 
-atau set `KARSA_REPO`. Sebelum publikasi, jalankan `sh scripts/set-repo.sh user/repo` untuk mengganti placeholder `OWNER/karsa`. Workflow GitHub `Release` menghasilkan binary Windows, Linux, macOS dan `SHA256SUMS`; installer memverifikasi checksum tersebut.
+atau set `KARSA_REPO`. Sebelum publikasi, jalankan `sh scripts/set-repo.sh user/repo` untuk mengganti placeholder `zyvex-star/karsa`. Workflow GitHub `Release` menghasilkan binary Windows, Linux, macOS dan `SHA256SUMS`; installer memverifikasi checksum tersebut.
 
 ## Struktur data
 

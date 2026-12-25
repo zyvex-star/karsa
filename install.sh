@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installer Karsa: prebuilt release bila tersedia, fallback cargo install dari source.
 set -eu
-REPO="${KARSA_REPO:-OWNER/karsa}"
+REPO="${KARSA_REPO:-zyvex-star/karsa}"
 VERSION="${KARSA_VERSION:-latest}"
 INSTALL_DIR="${KARSA_INSTALL_DIR:-$HOME/.local/bin}"
 

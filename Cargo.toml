@@ -7,7 +7,7 @@ authors = ["Karsa Contributors"]
 license = "MIT"
 # Nama "karsa" di crates.io milik proyek lain; distribusi lewat GitHub Release.
 publish = false
-repository = "https://github.com/OWNER/karsa"
+repository = "https://github.com/zyvex-star/karsa"
 
 [[bin]]
 name = "karsa"

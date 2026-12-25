@@ -1,6 +1,6 @@
 # Installer Karsa Windows (PowerShell 5.1+)
 $ErrorActionPreference = "Stop"
-$Repo = if ($env:KARSA_REPO) { $env:KARSA_REPO } else { "OWNER/karsa" }
+$Repo = if ($env:KARSA_REPO) { $env:KARSA_REPO } else { "zyvex-star/karsa" }
 $Version = if ($env:KARSA_VERSION) { $env:KARSA_VERSION } else { "latest" }
 $InstallDir = if ($env:KARSA_INSTALL_DIR) { $env:KARSA_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\karsa" }
 $base = if ($Version -eq "latest") { "https://github.com/$Repo/releases/latest/download" } else { "https://github.com/$Repo/releases/download/v$($Version.TrimStart('v'))" }
