@@ -4,6 +4,16 @@ $Repo = if ($env:KARSA_REPO) { $env:KARSA_REPO } else { "zyvex-star/karsa" }
 $Version = if ($env:KARSA_VERSION) { $env:KARSA_VERSION } else { "latest" }
 $InstallDir = if ($env:KARSA_INSTALL_DIR) { $env:KARSA_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\karsa" }
 $base = if ($Version -eq "latest") { "https://github.com/$Repo/releases/latest/download" } else { "https://github.com/$Repo/releases/download/v$($Version.TrimStart('v'))" }
+Write-Host ""
+foreach ($line in @(
+    ' _  __   _   ___  ___   _',
+    '| |/ /  /_\ | _ \/ __| /_\',
+    "| ' <  / _ \|   /\__ \/ _ \",
+    '|_|\_\/_/ \_\_|_\|___/_/ \_\')) {
+    Write-Host "  $line" -ForegroundColor Yellow
+    Start-Sleep -Milliseconds 80
+}
+Write-Host "  AI coding agent di terminal`n" -ForegroundColor Cyan
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("karsa-install-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 try {

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.1
+Installer beranimasi (termasuk di Termux), dan `/update` kini selalu mengenali repo tanpa setelan tambahan.
+
 ## 0.9.0
 `/bubble` dengan 150 template dan label sendiri; durasi kerja tampil sebagai menit dan detik; 50 theme baru (total 100); terminal dipulihkan penuh bila aplikasi crash.
 

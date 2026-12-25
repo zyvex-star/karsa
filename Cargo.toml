@@ -1,6 +1,6 @@
 [package]
 name = "karsa"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Karsa - AI coding agent terminal (Rust TUI + Python agent)"
 authors = ["Karsa Contributors"]

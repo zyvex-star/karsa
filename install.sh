@@ -3,10 +3,81 @@
 set -eu
 REPO="${KARSA_REPO:-zyvex-star/karsa}"
 VERSION="${KARSA_VERSION:-latest}"
-INSTALL_DIR="${KARSA_INSTALL_DIR:-$HOME/.local/bin}"
+# Di Termux, $PREFIX/bin sudah ada di PATH sehingga `karsa` langsung bisa dipanggil.
+if [ -n "${TERMUX_VERSION:-}" ] && [ -n "${PREFIX:-}" ]; then default_dir="$PREFIX/bin"; else default_dir="$HOME/.local/bin"; fi
+INSTALL_DIR="${KARSA_INSTALL_DIR:-$default_dir}"
 
 have() { command -v "$1" >/dev/null 2>&1; }
+
+# Animasi hanya di terminal interaktif; di CI atau file log tampil teks biasa.
+if [ -t 1 ] && [ "${TERM:-}" != "dumb" ]; then
+  anim=1
+  c1="$(printf '\033[38;5;214m')"; c2="$(printf '\033[38;5;80m')"
+  ok="$(printf '\033[32m')"; bad="$(printf '\033[31m')"; dim="$(printf '\033[2m')"; off="$(printf '\033[0m')"
+else
+  anim=0; c1=""; c2=""; ok=""; bad=""; dim=""; off=""
+fi
 say() { printf '%s\n' "$*"; }
+nap() { [ "$anim" = 0 ] || sleep "$1" 2>/dev/null || true; }
+done_line() { printf '  %s✓%s %s\n' "$ok" "$off" "$*"; }
+
+banner() {
+  say ""
+  for line in \
+    ' _  __   _   ___  ___   _   ' \
+    '| |/ /  /_\ | _ \/ __| /_\  ' \
+    '| '"'"' <  / _ \|   /\__ \/ _ \ ' \
+    '|_|\_\/_/ \_\_|_\|___/_/ \_\'
+  do
+    printf '  %s%s%s\n' "$c1" "$line" "$off"
+    nap 0.08
+  done
+  printf '  %s✦ AI coding agent di terminal%s\n\n' "$c2" "$off"
+}
+
+# spin "judul" perintah... : jalankan di belakang sambil menampilkan spinner dan waktu.
+spin() {
+  title="$1"; shift
+  log="$tmp/step.log"
+  if [ "$anim" = 0 ]; then
+    say "  … $title"
+    if "$@" >"$log" 2>&1; then done_line "$title"; return 0; fi
+    return 1
+  fi
+  cols=$( (stty size </dev/tty) 2>/dev/null | awk '{print $2}')
+  [ -n "$cols" ] && [ "$cols" -gt 0 ] || cols=60
+  start=$(date +%s)
+  "$@" >"$log" 2>&1 &
+  child=$!
+  i=0
+  while kill -0 "$child" 2>/dev/null; do
+    case $((i % 10)) in
+      0) f='⠋' ;; 1) f='⠙' ;; 2) f='⠹' ;; 3) f='⠸' ;; 4) f='⠼' ;;
+      5) f='⠴' ;; 6) f='⠦' ;; 7) f='⠧' ;; 8) f='⠇' ;; *) f='⠏' ;;
+    esac
+    s=$(($(date +%s) - start))
+    if [ "$s" -ge 60 ]; then t="$((s / 60))m $((s % 60))s"; else t="${s}s"; fi
+    # Nama paket yang sedang dikompilasi, supaya terlihat prosesnya maju.
+    now=$(awk '$1 == "Compiling" {n=$2} END {print n}' "$log" 2>/dev/null)
+    text="$title · $t"
+    [ -z "$now" ] || text="$text · $now"
+    text=$(printf '%.*s' $((cols - 6)) "$text")
+    printf '\r\033[K  %s%s%s %s' "$c1" "$f" "$off" "$text"
+    i=$((i + 1))
+    sleep 0.1 2>/dev/null || sleep 1
+  done
+  printf '\r\033[K'
+  status=0
+  wait "$child" || status=$?
+  child=""
+  [ "$status" -eq 0 ] || return "$status"
+  done_line "$title"
+}
+fail() {
+  printf '  %s✗ %s%s\n' "$bad" "$1" "$off" >&2
+  [ ! -s "$tmp/step.log" ] || tail -n 15 "$tmp/step.log" >&2
+  exit 1
+}
 
 case "$(uname -s)" in
   Linux) os="unknown-linux-gnu" ;;
@@ -30,31 +101,56 @@ download() {
   else return 1; fi
 }
 
+child=""
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT INT TERM
+cleanup() {
+  [ -z "$child" ] || kill "$child" 2>/dev/null || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+trap 'printf "\n  dibatalkan\n" >&2; exit 130' INT TERM
 mkdir -p "$INSTALL_DIR"
-if download "$base/$asset" "$tmp/$asset"; then
-  if download "$base/SHA256SUMS" "$tmp/SHA256SUMS"; then
+
+# Salin lewat file sementara supaya binary lama tidak rusak bila terputus.
+place() {
+  cp "$1" "$INSTALL_DIR/karsa.tmp"
+  chmod 755 "$INSTALL_DIR/karsa.tmp"
+  mv -f "$INSTALL_DIR/karsa.tmp" "$INSTALL_DIR/karsa"
+}
+
+banner
+done_line "perangkat: $target"
+
+if [ "$os" != "android" ] && spin "mengunduh Karsa" download "$base/$asset" "$tmp/$asset"; then
+  if download "$base/SHA256SUMS" "$tmp/SHA256SUMS" 2>/dev/null; then
     want=$(grep " $asset$" "$tmp/SHA256SUMS" | head -n 1 | awk '{print $1}')
     if have sha256sum; then got=$(sha256sum "$tmp/$asset" | awk '{print $1}'); else got=$(shasum -a 256 "$tmp/$asset" | awk '{print $1}'); fi
-    [ -n "$want" ] && [ "$want" = "$got" ] || { say "checksum SHA256 tidak cocok" >&2; exit 1; }
-    say "✓ checksum SHA256 cocok"
+    [ -n "$want" ] && [ "$want" = "$got" ] || fail "checksum SHA256 tidak cocok"
+    done_line "checksum SHA256 cocok"
   fi
   tar -xzf "$tmp/$asset" -C "$tmp"
-  [ -f "$tmp/karsa" ] || { say "arsip tidak berisi binary karsa" >&2; exit 1; }
-  chmod 755 "$tmp/karsa"
-  cp "$tmp/karsa" "$INSTALL_DIR/karsa.tmp"
-  mv -f "$INSTALL_DIR/karsa.tmp" "$INSTALL_DIR/karsa"
-  say "✓ Karsa terpasang: $INSTALL_DIR/karsa"
+  [ -f "$tmp/karsa" ] || fail "arsip tidak berisi binary karsa"
+  place "$tmp/karsa"
 else
-  say "Binary release belum tersedia; membangun dari source…"
-  have cargo || { say "Rust/cargo dibutuhkan untuk build dari source." >&2; exit 1; }
-  KARSA_DEFAULT_REPO="$REPO" cargo install --locked --git "https://github.com/$REPO" karsa --root "$tmp/cargo"
-  cp "$tmp/cargo/bin/karsa" "$INSTALL_DIR/karsa"
-  chmod 755 "$INSTALL_DIR/karsa"
+  if [ "$os" = "android" ]; then
+    have cargo && have git || fail "pasang dulu: pkg install rust git python"
+    # Hemat RAM di HP, dan simpan hasil build agar update berikutnya lebih cepat.
+    export CARGO_PROFILE_RELEASE_LTO=false CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+    export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/karsa-build}"
+    ! have termux-wake-lock || termux-wake-lock || true
+    say "  ${dim}membangun dari source, bisa beberapa menit${off}"
+  else
+    have cargo || fail "binary belum tersedia; pasang Rust/cargo untuk build dari source"
+  fi
+  export KARSA_DEFAULT_REPO="$REPO"
+  spin "membangun Karsa" cargo install --locked --git "https://github.com/$REPO" karsa --root "$tmp/cargo" || fail "build gagal"
+  place "$tmp/cargo/bin/karsa"
 fi
 
-for py in python3 python; do
-  if have "$py" && "$py" -c 'import sys;sys.exit(0 if sys.version_info >= (3,9) else 1)' 2>/dev/null; then break; fi
-done
-say "Selesai. Pastikan $INSTALL_DIR ada di PATH, lalu jalankan: karsa"
+have python3 || have python || say "  ${bad}!${off} Python 3.9+ belum ada; Karsa membutuhkannya"
+say ""
+printf '  %s🎉 Karsa siap dipakai%s  (%s)\n' "$ok" "$off" "$INSTALL_DIR/karsa"
+case ":$PATH:" in
+  *":$INSTALL_DIR:"*) say "  Jalankan: ${c2}karsa${off}" ;;
+  *) say "  Tambahkan ke PATH:  export PATH=\"$INSTALL_DIR:\$PATH\"" ;;
+esac

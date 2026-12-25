@@ -40,19 +40,34 @@ fn method_of(exe: &Path) -> Method {
 }
 
 fn repo_name(cfg_repo: Option<&str>) -> Option<String> {
-    let r = cfg_repo
-        .map(str::to_string)
-        .or_else(|| std::env::var("KARSA_REPO").ok())
-        // Ditanam saat build rilis, jadi pengguna tidak perlu mengisi apa pun.
-        .or_else(|| option_env!("KARSA_DEFAULT_REPO").map(str::to_string))?;
-    let ok = !r.starts_with("OWNER/")
-        && r.matches('/').count() == 1
-        && r.chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/'));
-    if ok {
-        Some(r)
+    let valid = |r: &str| {
+        !r.starts_with("OWNER/")
+            && r.matches('/').count() == 1
+            && r.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/'))
+    };
+    // Kandidat pertama yang valid dipakai. Alamat repo di Cargo.toml selalu ikut
+    // tertanam, jadi /update jalan di mana pun tanpa setelan tambahan.
+    [
+        cfg_repo.map(str::to_string),
+        std::env::var("KARSA_REPO").ok(),
+        option_env!("KARSA_DEFAULT_REPO").map(str::to_string),
+        env!("CARGO_PKG_REPOSITORY")
+            .strip_prefix("https://github.com/")
+            .map(str::to_string),
+    ]
+    .into_iter()
+    .flatten()
+    .find(|r| valid(r))
+}
+
+/// Di Termux tidak ada binary siap pakai, jadi update lewat installer yang
+/// membangun dari source dengan setelan hemat RAM.
+fn update_method(m: Method, termux: bool) -> Method {
+    if termux && m == Method::Cargo {
+        Method::Binary
     } else {
-        None
+        m
     }
 }
 
@@ -111,6 +126,7 @@ fn command_for(m: Method, exe: &Path, cfg: &Config) -> Result<CommandSpec> {
                 &[
                     "install",
                     "--locked",
+                    "--force",
                     "--git",
                     &format!("https://github.com/{r}"),
                     "karsa",
@@ -161,7 +177,9 @@ pub fn run_after_exit(req: UpdateRequest) -> Result<()> {
         ..Config::load()?
     };
     let exe = std::env::current_exe()?;
-    let (program, args, env) = command_for(method_of(&exe), &exe, &cfg)?;
+    let termux = std::env::var_os("TERMUX_VERSION").is_some();
+    let method = update_method(method_of(&exe), termux);
+    let (program, args, env) = command_for(method, &exe, &cfg)?;
     println!("\nMemperbarui Karsa…\nUpdater mulai setelah proses Karsa keluar.");
     #[cfg(unix)]
     {
@@ -215,7 +233,18 @@ mod tests {
         };
         let (_, _, env) = command_for(Method::Binary, Path::new("/x/karsa"), &cfg).unwrap();
         assert!(env.contains(&("KARSA_REPO".into(), "user/karsa".into())));
-        assert!(repo_name(Some("OWNER/karsa")).is_none());
+        assert_ne!(repo_name(Some("OWNER/karsa")).as_deref(), Some("OWNER/karsa"));
+    }
+
+    #[test]
+    fn repo_is_always_known_and_termux_updates_through_installer() {
+        let fallback = env!("CARGO_PKG_REPOSITORY").strip_prefix("https://github.com/");
+        if option_env!("KARSA_DEFAULT_REPO").is_none() && std::env::var("KARSA_REPO").is_err() {
+            assert_eq!(repo_name(None).as_deref(), fallback);
+            assert_eq!(repo_name(Some("OWNER/karsa")).as_deref(), fallback);
+        }
+        assert_eq!(update_method(Method::Cargo, true), Method::Binary);
+        assert_eq!(update_method(Method::Cargo, false), Method::Cargo);
     }
 
     #[test]
