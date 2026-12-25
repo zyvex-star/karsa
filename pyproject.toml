@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "karsa-cli"
+dynamic = ["version"]
+description = "Karsa: AI coding agent untuk terminal (Rust TUI + Python agent)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[tool.maturin]
+bindings = "bin"
+strip = true

@@ -1,0 +1,22 @@
+# Salin ke ~/.karsa/config.toml (atau $KARSA_HOME/config.toml)
+# Pilihan provider: lihat /providers atau /connect di dalam TUI.
+provider = "mock"
+model = "mock-1"
+# base_url = "https://api.openai.com/v1"
+# temperature = 0.2          # hapus baris ini untuk memakai default provider
+max_tool_turns = 24
+theme = 0                    # indeks theme internal 0..49 (untuk pengguna: /theme list lalu /theme nomor 1..50)
+use_custom_theme = false
+auto_edit = false
+allow_rules = []                 # contoh: ["bash cargo test*", "read_file"]
+deny_rules = []                  # contoh: ["bash rm *"]
+# presets disimpan otomatis lewat /preset save <nama>
+# update_repo = "username/repo-karsa"
+
+# Aktifkan dengan use_custom_theme = true lalu ketik /theme custom
+[custom_theme]
+name = "Kopi Karsa"
+accent = "#d7a86e"
+second = "#e8d5b7"
+bg = "#17120e"
+panel = "#2b211a"

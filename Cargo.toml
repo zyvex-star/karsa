@@ -1,0 +1,32 @@
+[package]
+name = "karsa"
+version = "0.1.0"
+edition = "2021"
+description = "Karsa - AI coding agent terminal (Rust TUI + Python agent)"
+authors = ["Karsa Contributors"]
+license = "MIT"
+# Nama "karsa" di crates.io milik proyek lain; distribusi lewat GitHub Release.
+publish = false
+repository = "https://github.com/OWNER/karsa"
+
+[[bin]]
+name = "karsa"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+dirs = "5"
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "sync", "time"] }
+toml = "0.8"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
