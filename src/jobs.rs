@@ -189,7 +189,7 @@ fn kill_tree(pid: u32) {
         .status();
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     #[test]
