@@ -4,6 +4,10 @@
 
 Ketik `/menu` (`Ctrl+K`) untuk mencari command, `@` untuk memilih skill atau file, dan `/bubble` untuk memilih tampilan chat. Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md).
 
+## Karsa di browser
+
+Jalankan `karsa run` di folder proyek, lalu salin link yang muncul ke Chrome. Semua command tersedia, dan tombol 📷 mengirim foto ke model yang mendukung gambar. Server hanya mendengarkan di `127.0.0.1` dan dikunci token acak; jangan bagikan link-nya. Port bisa diganti dengan `karsa run --port 8080`.
+
 ## Instal & jalankan dari source
 
 ```sh

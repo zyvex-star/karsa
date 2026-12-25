@@ -1,13 +1,13 @@
 {
   "name": "karsa-cli",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Peluncur binary native Karsa",
   "bin": { "karsa": "bin/karsa.js" },
   "license": "MIT",
   "optionalDependencies": {
-    "karsa-cli-linux-x64": "0.1.1",
-    "karsa-cli-linux-arm64": "0.1.1",
-    "karsa-cli-darwin-arm64": "0.1.1",
-    "karsa-cli-win32-x64": "0.1.1"
+    "karsa-cli-linux-x64": "0.2.0",
+    "karsa-cli-linux-arm64": "0.2.0",
+    "karsa-cli-darwin-arm64": "0.2.0",
+    "karsa-cli-win32-x64": "0.2.0"
   }
 }

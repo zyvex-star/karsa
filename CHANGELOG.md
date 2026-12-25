@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0
+`karsa run`: Karsa di browser dengan splash terminal, semua command, dan kirim foto.
+
 ## 0.1.1
 Installer beranimasi (termasuk di Termux), dan `/update` kini selalu mengenali repo tanpa setelan tambahan.
 

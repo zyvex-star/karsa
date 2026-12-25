@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from karsa_agent.agent import Agent, anthropic_messages, fetch_url, list_models, tool_schemas
+from karsa_agent.agent import Agent, anthropic_messages, fetch_url, list_models, tool_schemas, user_content
 
 
 class AgentTests(unittest.TestCase):
@@ -81,6 +81,16 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn("rahasia-css", text)
         with self.assertRaises(ValueError):
             fetch_url("file:///etc/passwd")
+
+
+
+class ImageMessageTest(unittest.TestCase):
+    def test_images_are_converted_for_anthropic(self):
+        content = user_content("lihat", ["data:image/png;base64,AAAA"])
+        blocks = anthropic_messages([{"role": "user", "content": content}])[0]["content"]
+        self.assertEqual(blocks[1]["source"], {"type": "base64", "media_type": "image/png", "data": "AAAA"})
+        self.assertEqual(user_content("halo", []), "halo")
+
 
 if __name__ == "__main__":
     unittest.main()

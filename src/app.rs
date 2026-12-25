@@ -143,6 +143,8 @@ pub struct App {
     pub mention: Option<mention::Mention>,
     pub busy_since: Option<std::time::Instant>,
     pub expand_tools: bool,
+    /// Foto dari antarmuka web untuk pesan yang sedang dikirim.
+    pub pending_images: Vec<String>,
     /// Argumen tool yang sedang jalan, untuk menampilkan isi file yang ditulis.
     tool_args: std::collections::HashMap<String, Value>,
     mention_dismissed: Option<usize>,
@@ -224,6 +226,7 @@ impl App {
             mention: None,
             busy_since: None,
             expand_tools: false,
+            pending_images: Vec::new(),
             tool_args: Default::default(),
             mention_dismissed: None,
             file_cache: Vec::new(),
@@ -687,10 +690,17 @@ impl App {
         self.follow = true;
         self.turn_failed = false;
         self.busy = true;
+        let images = std::mem::take(&mut self.pending_images);
+        if !images.is_empty() {
+            if let Some(e) = self.entries.iter_mut().rev().find(|e| e.kind == EntryKind::User) {
+                e.text.push_str(&format!("\n📷 {} foto", images.len()));
+            }
+        }
         let mut p = self.llm_params();
         if let Some(obj) = p.as_object_mut() {
             obj.insert("type".into(), json!("chat.send"));
             obj.insert("text".into(), json!(enriched));
+            obj.insert("images".into(), json!(images));
         }
         if !self.send_agent(p) {
             self.busy = false;
@@ -1904,7 +1914,7 @@ impl App {
             .enumerate()
             .rev()
             .find(|(_, m)| m.get("role").and_then(Value::as_str) == Some("user"))
-            .map(|(i, m)| (i, m.get("content").and_then(Value::as_str).unwrap_or("").to_string()))
+            .map(|(i, m)| (i, message_text(m)))
         {
             let text: String = msg.chars().take(500).collect();
             self.messages.truncate(idx);
@@ -2231,6 +2241,15 @@ fn expand_user_path(raw: &str) -> PathBuf {
     PathBuf::from(raw)
 }
 
+/// Teks sebuah pesan, juga bila isinya gabungan teks dan foto.
+fn message_text(m: &Value) -> String {
+    match &m["content"] {
+        Value::String(s) => s.clone(),
+        Value::Array(parts) => parts.iter().filter_map(|p| p["text"].as_str()).collect(),
+        _ => String::new(),
+    }
+}
+
 /// Tambahkan isi/diff ke tampilan; yang dikirim ke model tetap hasil asli.
 fn with_code(name: &str, args: &Value, output: &str) -> String {
     let get = |key: &str| args.get(key).and_then(Value::as_str);
@@ -2282,6 +2301,24 @@ fn which_version(cmd: &str) -> String {
                 .to_string()
         })
         .unwrap_or_else(|| "tidak ditemukan".into())
+}
+
+impl App {
+    /// Simpan sesi dan hentikan proses anak.
+    pub fn close(&mut self) {
+        self.save_session();
+        if let Some(a) = &self.agent {
+            a.shutdown();
+        }
+        self.jobs.stop_all();
+    }
+
+    /// Kirim riwayat sesi yang dilanjutkan ke agent.
+    pub fn restore_agent_session(&mut self) {
+        let rpc = self.session_state_rpc();
+        self.send_agent(rpc);
+        self.sys("Sesi sebelumnya di folder ini dimuat otomatis. Ketik /new untuk sesi baru.");
+    }
 }
 
 pub async fn run(cfg: Config, resume: Option<Session>) -> Result<Option<update::UpdateRequest>> {

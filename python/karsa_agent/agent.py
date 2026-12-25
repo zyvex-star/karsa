@@ -140,6 +140,32 @@ def post_json(url, payload, headers):
         raise RuntimeError(f"HTTP {e.code}: {detail}") from e
 
 
+def user_content(text, images):
+    """Format OpenAI untuk pesan berisi foto; tanpa foto tetap string biasa."""
+    if not images:
+        return text
+    return [{"type": "text", "text": text}] + [{"type": "image_url", "image_url": {"url": u}} for u in images]
+
+
+def plain_text(content):
+    if isinstance(content, list):
+        return "".join(x.get("text", "") for x in content if isinstance(x, dict))
+    return str(content or "")
+
+
+def anthropic_content(content):
+    if not isinstance(content, list):
+        return content
+    blocks = []
+    for part in content:
+        if part.get("type") == "image_url":
+            head, data = part["image_url"]["url"].split(";base64,", 1)
+            blocks.append({"type": "image", "source": {"type": "base64", "media_type": head[5:], "data": data}})
+        else:
+            blocks.append({"type": "text", "text": part.get("text", "")})
+    return blocks
+
+
 def anthropic_messages(messages):
     out = []
     for m in messages:
@@ -165,9 +191,7 @@ def anthropic_messages(messages):
             out.append({"role": "assistant", "content": blocks})
         else:
             content = m.get("content") or ""
-            if isinstance(content, list):
-                content = "".join(x.get("text", "") for x in content if isinstance(x, dict))
-            out.append({"role": role, "content": content})
+            out.append({"role": role, "content": anthropic_content(content)})
     return out
 
 
@@ -258,6 +282,7 @@ class Agent:
 
     def chat(self, p):
         text = p.get("text", "")
+        images = p.get("images") or []
         self.cancelled = False
         if p.get("provider_kind") == "mock":
             reply = (
@@ -265,12 +290,15 @@ class Agent:
                 "Pesanmu: `" + text.replace("`", "'")[:300] + "`\n\n"
                 "Gunakan `/connect` untuk memilih provider dan menyimpan API key, lalu `/models` untuk memilih model."
             )
-            self.messages.append({"role": "user", "content": text})
+            if images:
+                reply += f"\n\nFoto diterima: {len(images)}"
+            self.messages.append({"role": "user", "content": user_content(text, images)})
             self.messages.append({"role": "assistant", "content": reply})
             emit("assistant", text=reply)
             emit("turn_done", reply=reply, messages=self.messages, usage=self.usage)
             return
-        self.messages.append({"role": "user", "content": text})
+        sent = {"role": "user", "content": user_content(text, images)}
+        self.messages.append(sent)
         reply = ""
         try:
             max_turns = int(p.get("max_tool_turns") or 24)
@@ -307,7 +335,12 @@ class Agent:
             raise
         except Exception as e:
             reply = ""
-            emit("turn_error", error=str(e))
+            error = str(e)
+            if images:
+                # Buang fotonya agar percakapan tidak macet di model yang tidak bisa melihat gambar.
+                sent["content"] = text
+                error += "\nFoto dikeluarkan dari riwayat. Pastikan model aktif mendukung gambar (/models)."
+            emit("turn_error", error=error)
             emit("turn_done", reply="", messages=self.messages)
             return
         emit("turn_done", reply=reply, messages=self.messages, usage=self.usage)
@@ -317,7 +350,7 @@ class Agent:
             emit("compact_done", messages=[], text="Tidak ada percakapan untuk diringkas.")
             return
         old, tail = self.messages[:-6], self.messages[-6:]
-        transcript = "\n".join(f"{m.get('role')}: {str(m.get('content', ''))[:1500]}" for m in old)[-24000:]
+        transcript = "\n".join(f"{m.get('role')}: {plain_text(m.get('content'))[:1500]}" for m in old)[-24000:]
         prompt = "Ringkas konteks percakapan coding ini secara padat. Pertahankan keputusan, path file, error, dan pekerjaan yang belum selesai.\n\n" + transcript
         saved = self.messages
         self.messages = [{"role": "user", "content": prompt}]

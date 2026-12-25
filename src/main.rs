@@ -15,6 +15,7 @@ mod snapshots;
 mod tools;
 mod ui;
 mod update;
+mod web;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -36,6 +37,11 @@ struct Cli {
 enum Sub {
     Doctor,
     Update,
+    /// Buka Karsa di browser (server lokal).
+    Run {
+        #[arg(long, default_value_t = 7717)]
+        port: u16,
+    },
     Session {
         #[command(subcommand)]
         action: SessionAction,
@@ -57,6 +63,24 @@ async fn main() -> Result<()> {
     }
     match cli.cmd {
         Some(Sub::Doctor) => doctor(&cfg),
+        Some(Sub::Run { port }) => {
+            let cwd = std::env::current_dir()?.display().to_string();
+            let resume = if cli.fresh {
+                None
+            } else if let Some(id) = cli.session {
+                Some(sessions::load(&id)?)
+            } else {
+                sessions::last_for(&cwd)
+            };
+            if let Some(s) = &resume {
+                cfg.provider = s.provider.clone();
+                cfg.model = s.model.clone();
+            }
+            if let Some(req) = web::run(cfg, resume, port).await? {
+                update::run_after_exit(req)?;
+            }
+            Ok(())
+        }
         Some(Sub::Update) => {
             update::validate(&cfg)?;
             let current = env!("CARGO_PKG_VERSION");
