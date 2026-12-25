@@ -699,6 +699,7 @@ mod tests {
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("src/main.rs"), "").unwrap();
         std::fs::write(dir.join(".env"), "X=1").unwrap();
+        let _env = crate::config::TestEnv::new(dir.with_extension("home"));
         let (tx, _rx) = mpsc::unbounded_channel();
         let mut app = App::new(Config::default(), dir, None, tx, None, None);
         let key = |app: &mut App, c: KeyCode| app.on_event(AppEvent::Key(KeyEvent::new(c, KeyModifiers::NONE)));
