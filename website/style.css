@@ -28,7 +28,7 @@ svg{display:block}
 nav{position:fixed;z-index:20;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;border-radius:99px;
 background:#221d42cc;border:1px solid #ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px #0006;white-space:nowrap}
 nav a.link{position:relative;z-index:1;padding:8px 14px;border-radius:99px;font-size:15px;font-weight:500;transition:color .2s}
-nav a.link.on{color:var(--ink)}
+nav a.link.on,nav .home.on{color:var(--ink)}
 #blob{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:99px;background:var(--orange);transition:transform .35s cubic-bezier(.3,1.4,.5,1),width .35s,opacity .2s;opacity:0}
 nav .gh{padding:9px;border-radius:99px}
 nav .gh svg{width:20px;height:20px;fill:currentColor}
@@ -125,15 +125,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 footer a{text-decoration:underline;text-underline-offset:4px}
 
 /* kucing di atas navbar */
-#cat{position:absolute;bottom:calc(100% - 9px);left:50%;width:96px;margin-left:-48px;padding:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transform-origin:50% 100%}
+#cat{position:absolute;bottom:calc(100% - 1px);left:0;width:84px;padding:0;transition:left .35s cubic-bezier(.3,1.4,.5,1);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transform-origin:50% 100%}
 #cat img{width:100%;height:auto;display:block;pointer-events:none}
+/* Dua tangan memegang tepi atas menu yang aktif; tidak menghalangi ketukan. */
+.paw{position:absolute;top:-6px;left:0;width:26px;height:auto;z-index:2;pointer-events:none;transition:left .35s cubic-bezier(.3,1.4,.5,1)}
+.paw.reach{animation:reach .36s ease-out}
+#paw-r.reach{animation-delay:.07s}
+@keyframes reach{45%{transform:translateY(-11px) scale(1.08)}}
 #cat.petted{animation:purr .35s ease-in-out infinite alternate;cursor:grabbing}
 @keyframes purr{from{transform:rotate(-4deg) scale(1.03,.96)}to{transform:rotate(4deg) scale(.98,1.04)}}
-#meong{position:absolute;bottom:calc(100% + 30px);left:calc(50% + 46px);background:var(--fur);color:var(--ink);font-weight:700;font-size:14px;border-radius:14px 14px 14px 2px;padding:3px 12px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+#meong{position:absolute;bottom:calc(100% + 30px);left:0;white-space:nowrap;background:var(--fur);color:var(--ink);font-weight:700;font-size:14px;border-radius:14px 14px 14px 2px;padding:3px 12px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
 #meong.on{opacity:1;transform:none}
 .heart{position:fixed;z-index:30;width:18px;height:18px;fill:#ff5c7a;pointer-events:none;animation:float .9s ease-out forwards}
 @keyframes float{to{transform:translateY(-48px) scale(1.25);opacity:0}}
-nav .home{width:36px;height:36px;border-radius:99px;display:grid;place-items:center}
+nav .home{position:relative;z-index:1;width:36px;height:36px;border-radius:99px;display:grid;place-items:center}
 nav .home svg{width:19px;height:19px;fill:currentColor}
 
 /* daftar command */
@@ -195,5 +200,5 @@ section.block{display:grid;grid-template-columns:240px 1fr;gap:16px 40px;padding
   #pasang{padding-bottom:130px}
   #peek{width:118px}
 }
-@media(max-width:440px){nav a.link{padding:8px 7px;font-size:13px}nav .home{width:30px}nav .gh{padding:7px}}
+@media(max-width:440px){#cat{width:74px}.paw{width:23px;top:-5px}nav a.link{padding:8px 7px;font-size:13px}nav .home{width:30px}nav .gh{padding:7px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

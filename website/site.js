@@ -37,19 +37,43 @@ if (!calm) {
 }
 
 /* penanda pil di navbar mengikuti bagian yang sedang dibaca */
-const links = $$("nav a.link");
+const links = $$("nav a.home, nav a.link");
 const sections = links.filter(a => a.getAttribute("href").startsWith("#"));
+let active = null;
 function mark() {
   let current = links.find(a => a.getAttribute("aria-current")) || null;
   for (const a of sections) if ($(a.hash).getBoundingClientRect().top < innerHeight * .45) current = a;
   if (sections.length && innerHeight + scrollY >= document.body.scrollHeight - 4) current = sections.at(-1);
+  current = current || links[0];
   links.forEach(a => a.classList.toggle("on", a === current));
   const blob = $("#blob");
-  blob.style.opacity = current ? 1 : 0;
-  if (current) { blob.style.width = current.offsetWidth + "px"; blob.style.transform = `translateX(${current.offsetLeft}px)`; }
+  blob.style.opacity = 1;
+  blob.style.width = current.offsetWidth + "px";
+  blob.style.transform = `translateX(${current.offsetLeft}px)`;
+  follow(current);
+}
+/* Kepala kucing pindah ke atas menu aktif, kedua tangannya memegang kiri-kanannya. */
+function follow(current) {
+  const head = $("#cat"), paws = [$("#paw-l"), $("#paw-r")];
+  if (!head) return;
+  const edge = $("nav").getBoundingClientRect().left;
+  const center = current.offsetLeft + current.offsetWidth / 2;
+  const inside = (x, width) => Math.max(4 - edge, Math.min(document.documentElement.clientWidth - 4 - edge - width, x));
+  const left = inside(center - head.offsetWidth / 2, head.offsetWidth);
+  head.style.left = left + "px";
+  const width = paws[0].offsetWidth;
+  const spread = Math.max(current.offsetWidth / 2 - 5, width / 2 + 1);
+  paws[0].style.left = center - spread - width / 2 + "px";
+  paws[1].style.left = center + spread - width / 2 + "px";
+  const meong = $("#meong");
+  meong.style.left = inside(left + head.offsetWidth - 8, meong.offsetWidth) + "px";
+  if (active && active !== current) for (const paw of paws) { paw.classList.remove("reach"); void paw.offsetWidth; paw.classList.add("reach"); }
+  active = current;
 }
 addEventListener("scroll", mark, {passive: true});
 addEventListener("resize", mark);
+addEventListener("load", mark);
+document.fonts?.ready.then(mark);
 mark();
 
 /* perintah instal */
