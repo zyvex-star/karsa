@@ -1,5 +1,8 @@
 # Changelog
 
+## Website
+Halaman Tentang di `website/about.html`.
+
 ## 0.2.1
 Logo di header Karsa Web, highlight ketuk bawaan browser dihilangkan, dan website resmi di folder `website/`.
 
