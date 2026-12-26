@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Karsa AI — agen coding di terminal, juga di HP</title>
+<meta name="description" content="Karsa adalah agen coding AI yang jalan di terminal Linux, Windows, dan Termux Android, serta bisa dibuka di browser.">
+<meta name="theme-color" content="#15122b">
+<link rel="icon" href="cat.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#15122b;--deep:#0d0b1d;--orange:#ff8a00;--ember:#ff4d14;--sun:#ffc21a;--fur:#f6f0f2;--ink:#1b1420;--mist:#bdb6d6;
+--display:"Exo 2","Trebuchet MS",sans-serif;--body:Figtree,system-ui,sans-serif;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--night);color:var(--fur);font:17px/1.65 var(--body);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+h1,h2{font-family:var(--display);font-style:italic;font-weight:800;line-height:1.08}
+h2{font-size:clamp(2rem,6vw,3.2rem);margin-bottom:14px}
+svg{display:block}
+.wrap{width:min(1040px,100% - 40px);margin-inline:auto}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:50;background:var(--deep);display:none;place-items:center;padding:18px;transition:opacity .45s,visibility .45s}
+#splash.on{display:grid}
+#splash.done{opacity:0;visibility:hidden}
+#term{width:min(560px,100%);background:#0a0816;border:1px solid #3a3360;border-radius:14px;overflow:hidden;box-shadow:0 24px 70px #0008}
+#term svg{width:100%;height:auto;border-bottom:1px solid #2a2547}
+#typed{font:13px/1.55 var(--mono);white-space:pre;overflow:hidden;padding:16px;min-height:270px}
+#typed .a{color:var(--orange)}
+#typed .g{color:#86dd8b}
+#skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));color:var(--mist);font-size:14px;padding:8px 14px}
+.caret{display:inline-block;width:8px;height:15px;background:var(--fur);vertical-align:-2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* floating pill navbar */
+nav{position:fixed;z-index:20;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;border-radius:99px;
+background:#221d42cc;border:1px solid #ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px #0006;white-space:nowrap}
+nav .home{width:46px;height:38px;border-radius:99px;display:grid;place-items:center;overflow:hidden}
+nav .home img{width:44px}
+nav a.link{position:relative;z-index:1;padding:8px 14px;border-radius:99px;font-size:15px;font-weight:500;transition:color .2s}
+nav a.link.on{color:var(--ink)}
+#blob{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:99px;background:var(--orange);transition:transform .35s cubic-bezier(.3,1.4,.5,1),width .35s,opacity .2s;opacity:0}
+nav .gh{padding:9px;border-radius:99px}
+nav .gh svg{width:20px;height:20px;fill:currentColor}
+
+/* hero */
+#top{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 0 130px;overflow:hidden}
+.layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.layer svg{width:100%;height:100%}
+.spark{fill:var(--orange)}
+.hero-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+#mark{width:min(760px,94vw);height:auto;will-change:transform}
+h1{font-size:clamp(1.9rem,6vw,3.4rem);max-width:24ch;margin:6px 20px 14px;text-wrap:balance}
+.lead{max-width:52ch;color:var(--mist);margin:0 20px 28px}
+.cmd{display:flex;align-items:center;gap:10px;background:var(--deep);border:1px solid #3d3668;border-radius:14px;padding:8px 8px 8px 16px;max-width:calc(100vw - 32px);text-align:left}
+.cmd code{font:14px/1.5 var(--mono);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.cmd button{flex:none;background:var(--orange);color:var(--ink);font-weight:700;border-radius:9px;padding:8px 14px}
+.horizon{position:absolute;left:0;right:0;bottom:-2px;height:120px;z-index:1;will-change:transform}
+.horizon svg{width:100%;height:100%}
+
+/* layar: terminal + HP */
+section{position:relative;padding:96px 0}
+#web{background:var(--fur);color:var(--ink)}
+#web p{max-width:54ch}
+.screens{position:relative;height:500px;margin-top:40px}
+.screen{position:absolute;will-change:transform;filter:drop-shadow(0 26px 30px #1b142044)}
+.tty{left:0;top:30px;width:min(640px,88%);background:var(--night);color:var(--fur);border-radius:16px;padding:18px 20px;font:13.5px/1.8 var(--mono);white-space:pre;overflow:hidden;min-height:330px}
+.tty b{color:var(--orange);font-weight:400}.tty i{color:#86dd8b;font-style:normal}.tty u{color:#8fd8ff;text-decoration:none}
+.phone{right:2%;top:0;width:min(250px,60%)}
+.phone svg{width:100%;height:auto}
+
+/* daftar command */
+#fitur .intro{max-width:50ch;color:var(--mist);margin-bottom:36px}
+.rows{border-top:1px solid #38315f}
+.row{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:8px 30px;padding:22px 0;border-bottom:1px solid #38315f}
+.row code{font:700 18px/1.5 var(--mono);color:var(--sun);overflow-wrap:anywhere}
+.row p{max-width:60ch}
+
+/* pasang */
+#pasang{background:var(--orange);color:var(--ink);padding-bottom:150px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 14px}
+.tabs button{border:2px solid var(--ink);border-radius:99px;padding:7px 18px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--fur)}
+#pasang .cmd{display:flex;border:0;color:var(--fur);max-width:100%;width:fit-content}
+#pasang .note{margin-top:14px;max-width:60ch;font-weight:500}
+
+footer{position:relative;background:var(--deep);padding:60px 0 calc(40px + env(safe-area-inset-bottom));color:var(--mist);font-size:15px}
+#peek{position:absolute;right:max(20px,calc(50% - 500px));bottom:calc(100% - 4px);width:150px;height:auto;will-change:transform}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:700px){
+  nav a.link{padding:8px 11px;font-size:14px}
+  .row{grid-template-columns:1fr}
+  .screens{height:auto;display:flex;flex-direction:column;align-items:center;gap:28px}
+  .screen{position:static}
+  .tty{width:100%;font-size:11.5px;min-height:0;padding:14px}
+  section{padding:72px 0}
+  #pasang{padding-bottom:130px}
+  #peek{width:118px}
+}
+@media(max-width:380px){nav .home{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="splash" aria-label="Memuat Karsa">
+  <div id="term">
+    <svg viewBox="0 0 560 38" aria-hidden="true">
+      <circle cx="20" cy="19" r="6" fill="#ff5f57"/><circle cx="40" cy="19" r="6" fill="#febc2e"/><circle cx="60" cy="19" r="6" fill="#28c840"/>
+      <text x="280" y="24" text-anchor="middle" fill="#bdb6d6" font-size="13" font-family="monospace">karsa — terminal</text>
+    </svg>
+    <div id="typed"></div>
+  </div>
+  <button id="skip">Lewati</button>
+</div>
+
+<nav aria-label="Navigasi utama">
+  <span id="blob"></span>
+  <a class="home" href="#top" aria-label="Ke atas"><img src="cat.webp" alt="" width="44" height="26"></a>
+  <a class="link" href="#web">Tampilan</a>
+  <a class="link" href="#fitur">Fitur</a>
+  <a class="link" href="#pasang">Pasang</a>
+  <a class="gh" href="https://github.com/zyvex-star/karsa" aria-label="Karsa di GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.7 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></svg>
+  </a>
+</nav>
+
+<header id="top">
+  <!-- tiga lapisan parallax: bintang jauh, orbit, percikan dekat -->
+  <div class="layer" data-y="0.55" data-x="6" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" id="stars"></svg>
+  </div>
+  <div class="layer" data-y="0.3" data-x="14" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none">
+      <ellipse cx="600" cy="360" rx="560" ry="190" stroke="#3b3466" stroke-width="2" transform="rotate(-10 600 360)"/>
+      <ellipse cx="600" cy="360" rx="430" ry="128" stroke="#ff8a00" stroke-width="2.5" stroke-dasharray="520 1400" stroke-linecap="round" transform="rotate(-10 600 360)"/>
+      <circle cx="120" cy="575" r="54" fill="#2a2452"/><ellipse cx="120" cy="575" rx="100" ry="22" stroke="#ffc21a" stroke-width="5" transform="rotate(-18 120 575)"/>
+      <circle cx="1085" cy="180" r="22" fill="#ff4d14"/>
+    </svg>
+  </div>
+  <div class="layer" data-y="-0.18" data-x="30" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" class="spark">
+      <defs><path id="s" d="M0-20C3-6 6-3 20 0 6 3 3 6 0 20-3 6-6 3-20 0-6-3-3-6 0-20Z"/></defs>
+      <use href="#s" x="330" y="190"/><use href="#s" transform="translate(905 250) scale(.7)"/><use href="#s" transform="translate(245 470) scale(.55)" fill="#ffc21a"/>
+      <use href="#s" transform="translate(850 620) scale(1.15)" fill="#ffc21a"/><use href="#s" transform="translate(700 110) scale(.45)" fill="#f6f0f2"/>
+    </svg>
+  </div>
+
+  <div class="hero-in">
+    <img id="mark" src="logo.webp" alt="Karsa AI" width="960" height="355">
+    <h1>Agen coding yang muat di saku celana.</h1>
+    <p class="lead">Karsa membaca proyekmu, mengubah file, dan menjalankan perintah setelah kamu izinkan. Di laptop lewat terminal, di HP lewat Termux.</p>
+    <div class="cmd"><code id="hero-cmd">curl -fsSL https://raw.githubusercontent.com/zyvex-star/karsa/main/install.sh | sh</code><button data-copy="hero-cmd">Salin</button></div>
+  </div>
+
+  <div class="horizon" data-y="-0.06" aria-hidden="true">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 74C200 20 420 20 620 58s380 44 580-8v70H0Z" fill="#f6f0f2"/></svg>
+  </div>
+</header>
+
+<main>
+<section id="web">
+  <div class="wrap">
+    <h2>Terminal kalau suka, browser kalau mau.</h2>
+    <p>Ketik <b>karsa run</b>, salin link-nya ke Chrome, dan obrolan yang sama terbuka di sana. Command-nya sama, dan kamu bisa mengirim foto ke model yang mendukung gambar.</p>
+    <div class="screens">
+      <div class="screen tty" data-float="0.05" aria-label="Contoh sesi Karsa di terminal"><i>~/proyek $</i> karsa run
+
+<b> _  __   _   ___  ___   _
+| |/ /  /_\ | _ \/ __| /_\
+| ' &lt;  / _ \|   /\__ \/ _ \
+|_|\_\/_/ \_\_|_\|___/_/ \_\</b>
+
+  Salin link ini ke Chrome:
+  <u>http://127.0.0.1:7717/#…</u></div>
+      <div class="screen phone" data-float="0.14">
+        <svg viewBox="0 0 250 480" role="img" aria-label="Contoh Karsa di browser HP" font-family="Figtree,system-ui,sans-serif" font-size="12">
+          <rect width="250" height="480" rx="34" fill="#0d0b1d"/><rect x="8" y="8" width="234" height="464" rx="27" fill="#1d1838"/>
+          <rect x="95" y="17" width="60" height="7" rx="4" fill="#0d0b1d"/>
+          <image href="logo.webp" x="18" y="34" width="92" height="34"/>
+          <rect x="76" y="86" width="156" height="66" rx="14" fill="none" stroke="#ff8a00"/>
+          <rect x="88" y="96" width="46" height="46" rx="7" fill="#f6f0f2"/><image href="cat.webp" x="90" y="106" width="42" height="25"/>
+          <text fill="#f6f0f2"><tspan x="142" y="114">bikin halaman</tspan><tspan x="142" y="131">dari sketsa ini</tspan></text>
+          <rect x="18" y="168" width="196" height="178" rx="14" fill="none" stroke="#6c63a8"/>
+          <text fill="#f6f0f2"><tspan x="30" y="190">Sudah kubuat. Isinya judul,</tspan><tspan x="30" y="207">foto, dan tombol daftar.</tspan></text>
+          <rect x="30" y="220" width="172" height="110" rx="9" fill="#0d0b1d"/>
+          <text font-family="monospace" font-size="11" fill="#86dd8b"><tspan x="40" y="242">+ &lt;main&gt;</tspan><tspan x="40" y="260">+   &lt;h1&gt;Halo&lt;/h1&gt;</tspan><tspan x="40" y="278">+   &lt;img src="…"&gt;</tspan><tspan x="40" y="296">+   &lt;a&gt;Daftar&lt;/a&gt;</tspan><tspan x="40" y="314">+ &lt;/main&gt;</tspan></text>
+          <rect x="18" y="414" width="214" height="42" rx="15" fill="none" stroke="#ff8a00"/>
+          <text x="54" y="440" fill="#bdb6d6">Pesan, / @ !</text>
+          <path d="M30 429h4l2-3h6l2 3h4v13H30Z" fill="none" stroke="#f6f0f2" stroke-width="1.6"/><circle cx="39" cy="435" r="3.5" fill="none" stroke="#f6f0f2" stroke-width="1.6"/>
+          <rect x="192" y="420" width="32" height="30" rx="9" fill="#ff8a00"/><path d="M201 428l15 7-15 7 3-7Z" fill="#1b1420"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fitur">
+  <div class="wrap">
+    <h2>Yang bisa kamu ketik</h2>
+    <p class="intro">Ada lebih dari seratus command. Tekan Ctrl+K untuk mencarinya, atau mulai dari yang ini.</p>
+    <div class="rows">
+      <div class="row"><code>/connect</code><p>Pilih satu dari 35 provider AI, termasuk model lokal lewat Ollama. Kamu memakai API key-mu sendiri.</p></div>
+      <div class="row"><code>/skill install user/repo</code><p>Pasang skill dari GitHub. Sekali pasang, bisa dipakai di semua folder.</p></div>
+      <div class="row"><code>@</code><p>Sisipkan file atau skill ke dalam pesan tanpa mengetik path lengkap.</p></div>
+      <div class="row"><code>Tab</code><p>Pindah ke mode rencana saat kamu ingin Karsa membaca dan mengusulkan dulu, tanpa mengubah apa pun.</p></div>
+      <div class="row"><code>/bubble</code><p>Ganti bentuk bubble chat dari 150 template, lalu padukan dengan salah satu dari 100 theme.</p></div>
+      <div class="row"><code>/notify on</code><p>Tinggalkan tugas panjang. HP memberi tahu saat selesai atau saat Karsa menunggu izin (perlu Termux:API).</p></div>
+      <div class="row"><code>/update</code><p>Pasang versi terbaru tanpa menghapus sesi atau mengulang instalasi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pasang">
+  <div class="wrap">
+    <h2>Pasang dalam satu baris</h2>
+    <p>Yang dibutuhkan: Python 3.9 atau lebih baru.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-os="unix">Linux dan macOS</button>
+      <button role="tab" aria-selected="false" data-os="win">Windows</button>
+      <button role="tab" aria-selected="false" data-os="termux">Termux</button>
+    </div>
+    <div class="cmd"><code id="os-cmd"></code><button data-copy="os-cmd">Salin</button></div>
+    <p class="note" id="os-note"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <img id="peek" src="cat.webp" alt="" width="360" height="214">
+  <div class="wrap">
+    <p>Karsa AI. Kode terbuka dengan lisensi MIT.</p>
+    <p><a href="https://github.com/zyvex-star/karsa">Kode sumber</a> &nbsp; <a href="https://github.com/zyvex-star/karsa/issues">Laporkan masalah</a></p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* bintang: posisi tetap (bukan acak) agar tampilan sama setiap kali dibuka */
+for (let i = 0; i < 90; i++) {
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", (i * 389) % 1200); c.setAttribute("cy", (i * 211 + i * i * 7) % 800);
+  c.setAttribute("r", i % 11 === 0 ? 2.4 : 1.1); c.setAttribute("fill", i % 9 === 0 ? "#ffc21a" : "#8d84bd");
+  $("#stars").append(c);
+}
+
+/* parallax: digambar sekali per frame, hanya saat ada perubahan */
+let mx = 0, my = 0, queued = false;
+function draw() {
+  queued = false;
+  const y = scrollY, h = innerHeight;
+  if (y < h * 1.3) {
+    for (const el of $$("[data-y]")) el.style.transform = `translate3d(${mx * (el.dataset.x || 0)}px,${y * el.dataset.y + my * (el.dataset.x || 0)}px,0)`;
+    $("#mark").style.transform = `translate3d(${mx * -10}px,${y * .12 + my * -8}px,0)`;
+  }
+  for (const el of $$("[data-float]")) {
+    const r = el.parentElement.getBoundingClientRect();
+    el.style.transform = innerWidth > 700 ? `translate3d(0,${(r.top + r.height / 2 - h / 2) * el.dataset.float}px,0)` : "";
+  }
+  const top = $("footer").getBoundingClientRect().top;
+  $("#peek").style.transform = `translateY(${Math.max(0, Math.min(1, (top - h * .7) / (h * .3))) * 100}%)`;
+}
+const request = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+if (!calm) {
+  addEventListener("scroll", request, {passive: true});
+  addEventListener("resize", request);
+  addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; request(); });
+  request();
+}
+
+/* penanda pil di navbar mengikuti bagian yang sedang dibaca */
+const links = $$("nav a.link");
+function mark() {
+  let current = null;
+  for (const a of links) if ($(a.hash).getBoundingClientRect().top < innerHeight * .45) current = a;
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) current = links.at(-1);
+  links.forEach(a => a.classList.toggle("on", a === current));
+  const blob = $("#blob");
+  blob.style.opacity = current ? 1 : 0;
+  if (current) { blob.style.width = current.offsetWidth + "px"; blob.style.transform = `translateX(${current.offsetLeft}px)`; }
+}
+addEventListener("scroll", mark, {passive: true});
+addEventListener("resize", mark);
+mark();
+
+/* perintah instal */
+const install = {
+  unix: ["curl -fsSL https://raw.githubusercontent.com/zyvex-star/karsa/main/install.sh | sh", "Di macOS, Karsa dibangun dari source, jadi Rust perlu terpasang."],
+  win: ["irm https://raw.githubusercontent.com/zyvex-star/karsa/main/install.ps1 | iex", "Jalankan di PowerShell, bukan Command Prompt."],
+  termux: ["pkg install rust git python && curl -fsSL https://raw.githubusercontent.com/zyvex-star/karsa/main/install.sh | sh", "Di HP, Karsa dibangun dari source. Butuh beberapa menit; biarkan Termux tetap terbuka."]
+};
+function choose(os) {
+  $("#os-cmd").textContent = install[os][0];
+  $("#os-note").textContent = install[os][1];
+  $$("[data-os]").forEach(b => b.setAttribute("aria-selected", b.dataset.os === os));
+}
+$$("[data-os]").forEach(b => b.onclick = () => choose(b.dataset.os));
+choose(/Android/.test(navigator.userAgent) ? "termux" : /Windows/.test(navigator.userAgent) ? "win" : "unix");
+$$("[data-copy]").forEach(b => b.onclick = async () => {
+  const code = document.getElementById(b.dataset.copy);
+  try { await navigator.clipboard.writeText(code.textContent); b.textContent = "Tersalin"; }
+  catch { getSelection().selectAllChildren(code); b.textContent = "Tekan salin"; }
+  setTimeout(() => b.textContent = "Salin", 1800);
+});
+
+/* splash: terminal mengetik sendiri, sekali per sesi */
+(async () => {
+  let seen = false;
+  try { seen = sessionStorage.getItem("splash"); sessionStorage.setItem("splash", "1"); } catch {}
+  if (seen || calm || location.hash) return;
+  const box = $("#splash"), out = $("#typed"), caret = document.createElement("span");
+  caret.className = "caret";
+  let skip = false;
+  $("#skip").onclick = () => skip = true;
+  addEventListener("keydown", () => skip = true, {once: true});
+  box.classList.add("on");
+  document.body.style.overflow = "hidden";
+  out.append(caret);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function type(text, cls, speed) {
+    const span = document.createElement("span");
+    span.className = cls;
+    out.insertBefore(span, caret);
+    for (const ch of text) { if (skip) return; span.textContent += ch; await sleep(speed); }
+  }
+  await type("$ ", "g", 60);
+  await type("karsa run\n\n", "", 75);
+  await type(" _  __   _   ___  ___   _\n| |/ /  /_\\ | _ \\/ __| /_\\\n| ' <  / _ \\|   /\\__ \\/ _ \\\n|_|\\_\\/_/ \\_\\_|_\\|___/_/ \\_\\\n\n", "a", 4);
+  for (const line of ["memuat agen", "menyiapkan command", "membuka halaman"]) {
+    await type("✓ ", "g", 30);
+    await type(line + "\n", "", 22);
+  }
+  await type("\nhalo. mau bikin apa hari ini?", "", 32);
+  if (!skip) await sleep(550);
+  box.classList.add("done");
+  document.body.style.overflow = "";
+  setTimeout(() => box.classList.remove("on"), 500);
+})();
+</script>
+</body>
+</html>

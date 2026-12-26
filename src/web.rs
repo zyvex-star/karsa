@@ -25,6 +25,7 @@ use tokio::{
 };
 
 const PAGE: &str = include_str!("web/index.html");
+const LOGO: &[u8] = include_bytes!("web/logo.webp");
 const MAX_BODY: usize = 30 * 1024 * 1024;
 const MAX_IMAGE: usize = 7 * 1024 * 1024;
 
@@ -214,7 +215,7 @@ async fn respond(mut s: TcpStream, status: &str, kind: &str, body: &[u8]) {
     let head = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\n\
          X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\
-         Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; frame-ancestors 'none'\r\n\r\n",
+         Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'\r\n\r\n",
         body.len()
     );
     let _ = s.write_all(head.as_bytes()).await;
@@ -253,6 +254,10 @@ async fn serve(mut s: TcpStream, port: u16, token: String, tx: mpsc::UnboundedSe
     }
     if method == "GET" && path == "/" {
         respond(s, "200 OK", "text/html; charset=utf-8", PAGE.as_bytes()).await;
+        return Some(());
+    }
+    if method == "GET" && path == "/logo.webp" {
+        respond(s, "200 OK", "image/webp", LOGO).await;
         return Some(());
     }
     if header("x-karsa-token").as_deref() != Some(token.as_str()) {

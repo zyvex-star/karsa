@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+Logo di header Karsa Web, highlight ketuk bawaan browser dihilangkan, dan website resmi di folder `website/`.
+
 ## 0.2.0
 `karsa run`: Karsa di browser dengan splash terminal, semua command, dan kirim foto.
 

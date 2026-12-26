@@ -8,6 +8,10 @@ Ketik `/menu` (`Ctrl+K`) untuk mencari command, `@` untuk memilih skill atau fil
 
 Jalankan `karsa run` di folder proyek, lalu salin link yang muncul ke Chrome. Semua command tersedia, dan tombol 📷 mengirim foto ke model yang mendukung gambar. Server hanya mendengarkan di `127.0.0.1` dan dikunci token acak; jangan bagikan link-nya. Port bisa diganti dengan `karsa run --port 8080`.
 
+## Website
+
+Website resmi ada di `website/` (HTML statis, tanpa proses build). Buka `website/index.html`, atau unggah isi folder itu ke hosting statis mana pun.
+
 ## Instal & jalankan dari source
 
 ```sh
