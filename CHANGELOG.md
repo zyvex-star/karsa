@@ -1,6 +1,7 @@
 # Changelog
 
 ## Website
+Kucing di atas navbar bisa dielus, semua command tampil per kategori, dan halaman Tentang dirancang ulang.
 Halaman Tentang di `website/about.html`.
 
 ## 0.2.1
