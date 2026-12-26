@@ -38,8 +38,30 @@
     </div>
     <aside class="profile" aria-label="Profil pencipta">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ff8a00"/><path d="M19 19h26v6L28 39h17v6H19v-6l17-14H19Z" fill="#1b1420"/></svg>
-      <h2>Zyvex</h2>
+      <div id="stage">
+        <h2><button id="name" type="button" title="Ketuk untuk memanggil kucing">Zyvex</button></h2>
+        <svg id="scratches" aria-hidden="true"></svg>
+        <div id="walker" aria-hidden="true">
+          <svg viewBox="0 0 120 90">
+            <g class="cat-body">
+              <path class="tail" d="M26 52C6 50 4 30 16 22"/>
+              <path class="leg back far" d="M38 60v16q0 5 6 5"/>
+              <path class="leg front far" d="M68 60v16q0 5 6 5"/>
+              <path class="fur" d="M24 50c2-13 16-16 32-15s28 2 30 14-8 19-30 19-34-4-32-18Z"/>
+              <path class="leg back" d="M32 60v16q0 5 6 5"/>
+              <g class="paw"><path class="leg front" d="M76 58v18q0 5 6 5"/><path class="claws" d="M85 78l4 1M84 81l4 3M81 83l2 4"/></g>
+              <g class="head">
+                <path class="fur" d="M72 30 74 8l15 11q5-1 9 0l14-11 1 23c5 16-5 26-20 26S68 46 72 30Z"/>
+                <path class="ear" d="M77 23l1-9 8 6ZM101 20l8-6 1 10Z"/>
+                <path class="face" d="M81 35q4-5 9 0M98 35q4-5 9 0M91 43h6l-3 3ZM94 46q-2 4-6 2M94 46q2 4 6 2"/>
+                <path class="whisker" d="M80 43 66 41M80 47 68 50M108 43l11-2M108 47l10 3"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
       <p>Pencipta dan developer Karsa</p>
+      <p class="stage-tip">Ketuk namanya untuk memanggil si kucing.</p>
       <dl>
         <dt>Asal</dt><dd><svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><path fill="#e70011" d="M0 0h3v1H0Z"/><path fill="#fff" d="M0 1h3v1H0Z"/></svg>Indonesia</dd>
         <dt>GitHub</dt><dd><a href="https://github.com/zyvex-star">zyvex-star</a></dd>
@@ -87,5 +109,6 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="about.js"></script>
 </body>
 </html>

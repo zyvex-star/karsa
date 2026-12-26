@@ -1,6 +1,7 @@
 # Changelog
 
 ## Website
+Kucing berkeliaran di kartu profil halaman Tentang dan mencakar nama.
 Kucing di atas navbar bisa dielus, semua command tampil per kategori, dan halaman Tentang dirancang ulang.
 Halaman Tentang di `website/about.html`.
 

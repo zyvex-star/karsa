@@ -60,6 +60,50 @@ section{position:relative;padding:96px 0}
 .phone{right:2%;top:0;width:min(250px,60%)}
 .phone svg{width:100%;height:auto}
 
+/* kartu profil: kucing berkeliaran dan mencakar nama */
+#stage{position:relative;height:150px;margin:0 -8px 10px;border-bottom:2px solid #38315f}
+#stage h2{position:absolute;top:30px;left:0;right:0;text-align:center}
+#name{font:800 3.2rem/1.1 var(--body);letter-spacing:.02em;color:var(--fur);padding:0 6px;user-select:none;-webkit-user-select:none}
+#name.hit{animation:shake .25s}
+@keyframes shake{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+#scratches{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+#scratches g{transition:opacity .9s}
+#scratches g.old{opacity:0}
+#scratches path{animation:slash .14s ease-out both}
+#scratches .gash{fill:var(--deep)}
+#scratches .torn{fill:#ff6a3d}
+@keyframes slash{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+#walker{position:absolute;left:0;bottom:-2px;width:92px;z-index:2;cursor:pointer}
+#walker svg{width:100%;height:auto;overflow:visible}
+#walker path{stroke:#171018;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#walker .fur{fill:var(--fur)}
+#walker .ear{fill:var(--orange);stroke-width:2}
+#walker .leg{stroke:var(--fur);stroke-width:9;filter:drop-shadow(0 0 1.6px #171018) drop-shadow(0 0 1px #171018)}
+#walker .leg.far{stroke:#cfc6d8}
+#walker .tail{stroke:var(--fur);stroke-width:8;filter:drop-shadow(0 0 1.6px #171018);transform-origin:26px 52px;animation:sway 1.6s ease-in-out infinite alternate}
+#walker .face{stroke-width:2.6}
+#walker .whisker{stroke:#bdb6d6;stroke-width:1.4}
+#walker .claws{stroke:#fff;stroke-width:1.8;opacity:0}
+#walker .cat-body,#walker .paw,#walker .head{transition:transform .25s}
+#walker .cat-body{transform-origin:34px 80px}
+#walker .paw{transform-origin:76px 58px}
+#walker .head{transform-origin:92px 45px}
+@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+@keyframes step{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+#walker.walking .leg{transform-box:fill-box;transform-origin:50% 0;animation:step .28s ease-in-out infinite alternate}
+#walker.walking .back.far,#walker.walking .front:not(.far){animation-delay:-.28s}
+#walker.walking .cat-body{animation:bob .28s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+#walker.sitting .cat-body{transform:rotate(-13deg)}
+#walker.sitting .head{transform:rotate(13deg)}
+#walker.rearing .cat-body{transform:rotate(-30deg)}
+#walker.rearing .head{transform:rotate(22deg)}
+#walker.rearing .paw{transform:rotate(-95deg)}
+#walker.rearing .claws{opacity:1}
+#walker.swiping .paw{animation:swipe .34s ease-in infinite}
+@keyframes swipe{0%{transform:rotate(-135deg)}55%{transform:rotate(-55deg)}100%{transform:rotate(-135deg)}}
+.stage-tip{font-size:13px!important;text-align:center}
+
 /* daftar command */
 #fitur .intro{max-width:50ch;color:var(--mist);margin-bottom:36px}
 .rows{border-top:1px solid #38315f}
@@ -115,8 +159,8 @@ body.about h1,body.about h2{font-family:var(--body);font-style:normal;letter-spa
 .about-top .big{font-size:1.35rem;line-height:1.5;margin-bottom:16px}
 .about-top p:not(.big){color:var(--mist);max-width:56ch}
 .profile{background:#1f1a3b;border:1px solid #38315f;border-radius:16px;padding:24px}
-.profile>svg{width:64px;height:64px;margin-bottom:14px}
-.profile h2{font-size:1.6rem;margin:0}
+.profile>svg{width:48px;height:48px;margin-bottom:6px}
+.profile h2{margin:0}
 .profile p{color:var(--mist);font-size:15px;margin-bottom:16px}
 .profile dl{display:grid;grid-template-columns:80px 1fr;gap:8px;border-top:1px solid #38315f;padding-top:14px;font-size:15px}
 .profile dt{color:var(--mist)}
